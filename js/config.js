@@ -15,5 +15,7 @@ window.AULA_CONFIG = {
   DOMINIO_USUARIOS: 'aula.example.com',
 
   // Largo mínimo al cambiar la contraseña desde "Mi perfil".
-  CLAVE_MINIMA: 8
+  CLAVE_MINIMA: 8,
+   // Secciones que aparecen en el formulario de registro.
+  SECCIONES: ['1A', '1B', '2A', '2B', '3A', '3B', '4A', '4B', '5A', '5B']
 };
