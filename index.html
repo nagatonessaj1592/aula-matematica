@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aula Virtual de Matemática · Ingresar</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<div class="login-wrap">
+  <div class="login-box">
+    <div class="logo" aria-hidden="true">🍎</div>
+    <h1>Aula Virtual de Matemática</h1>
+    <p>Ingresa con tu usuario y tu contraseña.</p>
+    <div id="aviso" class="msg info" hidden></div>
+    <form id="loginForm" novalidate>
+      <label class="f" for="usuario">Usuario</label>
+      <input type="text" id="usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80">
+      <label class="f" for="clave">Contraseña</label>
+      <div class="pw">
+        <input type="password" id="clave" autocomplete="current-password" maxlength="100">
+        <button type="button" class="btn sec small" id="ojo" aria-label="Mostrar u ocultar la contraseña">👁</button>
+      </div>
+      <div class="errtxt" id="error" role="alert" aria-live="assertive"></div>
+      <button class="btn block" type="submit" id="entrar">Ingresar</button>
+    </form>
+    <p style="margin-top:16px"><b>¿Eres nuevo?</b> <a href="registro.html">Solicita tu cuenta aquí</a>. Tu docente la revisará antes de darte acceso.</p>
+    <p class="meta" style="margin-top:14px">¿Olvidaste tu contraseña? Pídele una nueva a tu docente. Si ya ingresaste antes, puedes cambiarla en “Mi perfil”.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+(async () => {
+  const form = $('#loginForm'), err = $('#error'), btn = $('#entrar'), aviso = $('#aviso');
+  const bloquear = txt => { aviso.textContent = txt; aviso.hidden = false; form.querySelectorAll('input,button').forEach(n => n.disabled = true); };
+
+  if (!Aula.configurado()) return bloquear('Falta configurar la web: abre js/config.js y pega la URL y la clave pública de Supabase.');
+  if (!window.supabase) return bloquear('No se pudo cargar el servicio de acceso. Revisa tu conexión a internet y recarga la página.');
+
+  // Si ya hay una sesión iniciada, se entra directamente a la página que corresponde.
+  try {
+    const { data: { session } } = await Aula.cliente().auth.getSession();
+    if (session) { const p = await Aula.perfilDe(session.user.id); if (p && p.estado === 'activo') { location.replace(Aula.destino(p.rol)); return; } }
+  } catch (e) { /* se muestra el formulario normal */ }
+
+  $('#ojo').addEventListener('click', () => { const i = $('#clave'); i.type = i.type === 'password' ? 'text' : 'password'; });
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const u = $('#usuario').value, c = $('#clave').value;
+    if (!u.trim() || !c) { err.textContent = 'Escribe tu usuario y tu contraseña.'; return; }
+    err.textContent = ''; btn.disabled = true; btn.textContent = 'Ingresando…';
+    const r = await Aula.iniciar(u, c);
+    if (r.error) { err.textContent = r.error; btn.disabled = false; btn.textContent = 'Ingresar'; return; }
+    location.replace(Aula.destino(r.perfil.rol));
+  });
+  $('#usuario').focus();
+})();
+</script>
+</body>
+</html>

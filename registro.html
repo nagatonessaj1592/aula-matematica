@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aula Virtual de Matemática · Solicitar cuenta</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<div class="login-wrap">
+  <div class="login-box" style="max-width:520px">
+    <div class="logo" aria-hidden="true">📝</div>
+    <h1>Solicitar mi cuenta</h1>
+    <p>Llena tus datos. Tu docente los revisará y, cuando los apruebe, podrás ingresar con el usuario y la contraseña que elijas aquí.</p>
+    <div id="aviso" class="msg info" hidden></div>
+
+    <form id="regForm" novalidate>
+      <label class="f" for="codAula">Código de aula <span class="meta">(te lo da tu docente)</span></label>
+      <input type="text" id="codAula" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+
+      <label class="f" for="apellidos">Apellidos</label>
+      <input type="text" id="apellidos" autocomplete="family-name" maxlength="80">
+
+      <label class="f" for="nombres">Nombres</label>
+      <input type="text" id="nombres" autocomplete="given-name" maxlength="80">
+
+      <label class="f" for="codEst">Código de estudiante <span class="meta">(el del colegio)</span></label>
+      <input type="text" id="codEst" autocomplete="off" maxlength="30">
+
+      <label class="f" for="seccion">Sección</label>
+      <select id="seccion"><option value="">Elige tu sección</option></select>
+
+      <label class="f" for="usuario">Usuario <span class="meta">(4 a 30 letras minúsculas, números, punto o guion)</span></label>
+      <input type="text" id="usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30">
+
+      <label class="f" for="clave">Contraseña</label>
+      <div class="pw">
+        <input type="password" id="clave" autocomplete="new-password" maxlength="100">
+        <button type="button" class="btn sec small" id="ojo" aria-label="Mostrar u ocultar la contraseña">👁</button>
+      </div>
+      <label class="f" for="clave2">Repite la contraseña</label>
+      <input type="password" id="clave2" autocomplete="new-password" maxlength="100">
+
+      <label class="f" style="display:flex;gap:10px;align-items:flex-start;margin-top:14px">
+        <input type="checkbox" id="acepto" style="width:20px;height:20px;margin-top:2px">
+        <span>Autorizo el uso de estos datos solo para el registro y las notas de este curso de Matemática. Mi docente puede ver mis respuestas y resultados.</span>
+      </label>
+
+      <div class="errtxt" id="error" role="alert" aria-live="assertive"></div>
+      <button class="btn block" type="submit" id="enviar">Enviar solicitud</button>
+    </form>
+
+    <div id="listo" hidden>
+      <div class="msg ok"><b>¡Solicitud enviada!</b><br>Tu docente la revisará. Cuando la apruebe podrás ingresar con tu usuario <b id="uOk"></b> y la contraseña que escribiste.</div>
+    </div>
+    <p style="margin-top:16px"><a href="index.html">← Volver al inicio de sesión</a></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/registro.js"></script>
+</body>
+</html>

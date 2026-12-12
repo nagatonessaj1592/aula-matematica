@@ -1,0 +1,56 @@
+{
+ "competencia_id": 2,
+ "titulo": "Inecuaciones lineales en la feria escolar",
+ "tema": "Inecuaciones lineales con una incógnita",
+ "grado": "2.º de secundaria",
+ "duracion_min": 90,
+ "orden": 1,
+ "estado": "publicada",
+ "etapas": [
+  {"id":"situacion","tipo":"situacion","titulo":"Situación y propósito","bloques":[
+    {"t":"titulo","v":"La feria escolar"},
+    {"t":"p","v":"En la feria de tu colegio quieres comprar bolsas de snacks para compartir. Tienes S/ 48. La entrada a la feria cuesta S/ 8 y cada bolsa de snacks cuesta S/ 5."},
+    {"t":"p","v":"Quieres saber cuántas bolsas puedes comprar sin pasarte de tu dinero."},
+    {"t":"destacado","v":"Propósito: hoy aprenderás a expresar situaciones de “no pasarse” o “llegar al menos” con inecuaciones, a resolverlas y a interpretar su solución."}
+  ]},
+  {"id":"previos","tipo":"motivacion","titulo":"Saberes previos","verificable":true,"bloques":[
+    {"t":"p","v":"Antes de empezar, recuerda lo que sabes. Puedes comprobar cada respuesta; si fallas, usa la pista y vuelve a intentar."}],
+   "preguntas":[
+    {"id":"pv1","tipo":"opcion","enunciado":"¿Qué símbolo significa “como máximo”?","opciones":["<","≤","≥",">"],"clave":1,"pistas":["“Como máximo” significa que puede ser igual o menor."]},
+    {"id":"pv2","tipo":"opcion","enunciado":"¿Qué símbolo significa “al menos”?","opciones":["≤","<","≥",">"],"clave":2,"pistas":["“Al menos” significa que puede ser igual o mayor."]},
+    {"id":"pv3","tipo":"numero","enunciado":"Resuelve la ecuación 3x + 4 = 19. ¿Cuánto vale x?","clave":5,"pistas":["Resta 4 a ambos lados y luego divide entre 3."]},
+    {"id":"pv4","tipo":"numero","enunciado":"Si cada bolsa cuesta S/ 5, ¿cuánto cuestan 6 bolsas?","clave":30,"pistas":["Multiplica 5 × 6."]},
+    {"id":"pv5","tipo":"texto","enunciado":"Estima: ¿cuántas bolsas crees que podrás comprar con tus S/ 48? Explica en una frase.","min":10,"obligatoria":false}
+   ]},
+  {"id":"desarrollo","tipo":"desarrollo","titulo":"Desarrollo: tres retos","verificable":true,"bloques":[
+    {"t":"p","v":"Resuelve los retos en orden. Usa las pistas si te atascas."},
+    {"t":"lista","v":["Dinero total: S/ 48","Entrada: S/ 8","Cada bolsa: S/ 5"]}],
+   "preguntas":[
+    {"id":"d1","tipo":"opcion","enunciado":"Reto 1. Sea x el número de bolsas. ¿Qué inecuación representa “el gasto total no debe pasar de S/ 48”?","opciones":["5x + 8 ≥ 48","5x + 8 ≤ 48","5x − 8 ≤ 48","8x + 5 ≤ 48"],"clave":1,"pistas":["El gasto es entrada + bolsas: 8 + 5x. “No pasar de” es ≤."]},
+    {"id":"d2a","tipo":"numero","enunciado":"Reto 2. Después de pagar la entrada, ¿cuántos soles te quedan para bolsas?","clave":40,"pistas":["Resta 48 − 8."]},
+    {"id":"d2b","tipo":"numero","enunciado":"Reto 2. Con ese dinero, ¿cuál es el mayor número de bolsas completas que puedes comprar? (resuelve 5x ≤ 40)","clave":8,"pistas":["Divide 40 entre 5."]},
+    {"id":"d3","tipo":"numero","enunciado":"Reto 3. Entonces, ¿la solución es x ≤ ? Escribe el número.","clave":8,"pistas":["Resuelve 5x + 8 ≤ 48: 5x ≤ 40, x ≤ 8."]},
+    {"id":"d4","tipo":"numero","enunciado":"Si compraras 9 bolsas, ¿cuántos soles gastarías en total?","clave":53,"pistas":["Calcula 5 × 9 + 8."]}
+   ]},
+  {"id":"metacognicion","tipo":"metacognicion","titulo":"Metacognición","bloques":[{"t":"p","v":"Piensa en cómo aprendiste. Responde con tus palabras."}],
+   "preguntas":[
+    {"id":"m1","tipo":"texto","enunciado":"¿Qué pasos seguiste para resolver una inecuación?","min":15},
+    {"id":"m2","tipo":"texto","enunciado":"¿Qué fue lo más difícil y cómo lo superaste?","min":15},
+    {"id":"m3","tipo":"texto","enunciado":"¿En qué otra situación de tu vida usarías una inecuación?","min":15}
+   ]},
+  {"id":"ficha","tipo":"practica","es_practica":true,"titulo":"Ficha de práctica calificada","bloques":[
+    {"t":"destacado","v":"Esta ficha vale nota. No se puede comprobar cada respuesta: responde con calma y revisa antes de enviar. Si sales de la sesión, tus respuestas quedan guardadas."}],
+   "preguntas":[
+    {"id":"f1","tipo":"opcion","puntos":2,"enunciado":"Una caja de peso x kg más 6 kg no debe pasar de 38 kg. ¿Qué inecuación lo representa?","opciones":["4x + 6 ≤ 38","x + 6 ≤ 38","x + 6 ≥ 38","6x ≤ 38"],"clave":1},
+    {"id":"f2","tipo":"numero","puntos":2,"enunciado":"Resuelve 3x + 5 ≤ 26. ¿Cuál es el mayor valor entero de x?","clave":7},
+    {"id":"f3","tipo":"opcion","puntos":2,"enunciado":"“La ganancia G debe ser al menos S/ 45”. ¿Cómo se escribe?","opciones":["G ≤ 45","G < 45","G ≥ 45","G = 45"],"clave":2},
+    {"id":"f4","tipo":"opcion","puntos":2,"enunciado":"Resuelve −2x + 7 < 15.","opciones":["x < −4","x > −4","x > 4","x < 4"],"clave":1},
+    {"id":"f5","tipo":"numero","puntos":2,"enunciado":"Tienes S/ 70. Cada bolsa cuesta S/ 6 y el empaque S/ 10. ¿Cuál es el mayor número de bolsas que puedes comprar?","clave":10},
+    {"id":"f6","tipo":"opcion","puntos":2,"enunciado":"¿x = 5 es solución de 4x − 3 ≥ 15?","opciones":["Sí","No"],"clave":0},
+    {"id":"f7","tipo":"opcion","puntos":2,"enunciado":"¿Qué recta numérica representa x ≤ 3?","opciones":[{"recta":{"a":3,"cerrado":true,"dir":"izq"}},{"recta":{"a":3,"cerrado":false,"dir":"izq"}},{"recta":{"a":3,"cerrado":true,"dir":"der"}},{"recta":{"a":3,"cerrado":false,"dir":"der"}}],"clave":0},
+    {"id":"f8","tipo":"numero","puntos":2,"enunciado":"Resuelve 5x + 35 ≥ 120. ¿Cuál es el menor valor entero de x?","clave":17},
+    {"id":"f9","tipo":"numero","puntos":2,"enunciado":"¿Cuántos números enteros positivos cumplen 2x + 3 < 15?","clave":5},
+    {"id":"f10","tipo":"numero","puntos":2,"enunciado":"Con 5x + 8 ≤ 48, ¿cuál es el mayor número entero de bolsas?","clave":8}
+   ]}
+ ]
+}
