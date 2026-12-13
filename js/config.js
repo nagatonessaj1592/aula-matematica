@@ -4,11 +4,11 @@
    ===================================================================== */
 window.AULA_CONFIG = {
   // Dirección de tu proyecto. Ejemplo: 'https://abcdefghijk.supabase.co'
-  SUPABASE_URL: 'PEGA_AQUI_LA_URL_DE_TU_PROYECTO',
+  SUPABASE_URL: 'https://mhpzjlibcefnchiqsqtm.supabase.co',
 
   // Clave PÚBLICA ("anon" o "publishable"). Puede estar en la web sin problema.
   // NUNCA pegues aquí la clave "service_role" o "secret".
-  SUPABASE_ANON_KEY: 'PEGA_AQUI_LA_CLAVE_PUBLICA',
+  SUPABASE_ANON_KEY: 'sb_publishable_V5_hRWiQTL4wF0DGTfW55g_TXsyA5Ba',
 
   // Los alumnos escriben solo su usuario (ej. alumno01). Por dentro se convierte en
   // alumno01@aula.example.com. Debe ser el MISMO dominio con el que creas las cuentas.
