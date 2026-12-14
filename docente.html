@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aula Virtual de Matemática · Docente</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="top">
+  <div class="band" aria-hidden="true"></div>
+  <div class="top-in">
+    <a class="brand" href="docente.html">🍎 Aula Virtual de Matemática</a>
+    <div class="who" hidden><span>👤 <b id="quien"></b></span><span class="rol" id="rolTag"></span>
+      <button type="button" id="btnPerfil">Mi perfil</button><button type="button" id="btnSalir">Salir</button></div>
+  </div>
+</header>
+
+<main>
+  <h1>Panel del docente</h1>
+  <div class="stats">
+    <div class="stat"><b id="nAlumnos">–</b>alumnos con cuenta</div>
+    <div class="stat"><b id="nSecciones">–</b>secciones</div>
+  </div>
+
+  <div class="card" id="cardSolicitudes" style="border-left:6px solid var(--maiz)">
+    <h2>Solicitudes de registro <span class="tag y" id="nSolic">0</span></h2>
+    <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>Código de estudiante</th><th>Apellidos y nombres</th><th>Sección</th><th></th></tr></thead>
+        <tbody id="solFilas"><tr><td colspan="5">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card blue">
+    <h2>Código de aula</h2>
+    <p class="meta">Los alumnos lo necesitan para solicitar su cuenta.</p>
+    <div class="row"><input type="text" id="codAula" maxlength="40" style="max-width:240px;font:inherit;padding:10px 12px;border:2px solid var(--linea);border-radius:12px" aria-label="Código de aula">
+      <button class="btn sec small" id="codGuardar" type="button">Guardar código</button><span id="codMsg" class="meta" role="status"></span></div>
+  </div>
+
+  <div class="card accent">
+    <h2>Mis alumnos</h2>
+    <div class="filters">
+      <input type="search" id="buscar" placeholder="Buscar por nombre, apellido o usuario" aria-label="Buscar alumno">
+      <select id="filtroSeccion" aria-label="Filtrar por sección"><option value="">Todas las secciones</option></select>
+    </div>
+    <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>Usuario (código)</th><th>Apellidos</th><th>Nombres</th><th>Sección</th><th></th></tr></thead>
+        <tbody id="filas"><tr><td colspan="5">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="meta" id="resumen"></p>
+  </div>
+
+  <div class="card green">
+    <h2>Sesiones de aprendizaje</h2>
+    <ul class="slist" id="sesiones"><li>Cargando…</li></ul>
+  </div>
+
+  <div class="card blue" id="cardResultados" hidden>
+    <h2 id="resTitulo">Resultados</h2>
+    <div class="barra">
+      <button type="button" class="btn sec small" id="btnModo" aria-pressed="false">Ver en letras (AD · A · B · C)</button>
+      <button type="button" class="btn small" id="btnMostrarTodos">Mostrar resultados a los alumnos</button>
+      <button type="button" class="btn sec small" id="btnOcultarTodos">Ocultar a todos</button>
+      <span class="grow"></span>
+      <button type="button" class="btn sec small" id="btnExcel">Descargar Excel</button>
+      <button type="button" class="btn sec small" id="btnCsv">Descargar CSV</button>
+    </div>
+    <div class="tablewrap">
+      <table class="t" id="tablaRes">
+        <thead><tr id="resCab"></tr></thead>
+        <tbody id="resFilas"></tbody>
+        <tfoot id="resPie"></tfoot>
+      </table>
+    </div>
+    <p class="meta" id="resResumen"></p>
+    <ul class="meta" id="resLeyenda" style="margin:6px 0 0 18px"></ul>
+  </div>
+
+  <div class="grid">
+    <article class="card comp off"><span class="ico" aria-hidden="true">💬</span><h3>Retroalimentación con IA</h3><p>Revisar y publicar la retroalimentación de cada alumno.</p><span class="tag">Próxima fase</span></article>
+    <article class="card comp off"><span class="ico" aria-hidden="true">✏️</span><h3>Editor de sesiones</h3><p>Crear y editar sesiones sin usar scripts.</p><span class="tag">Próxima fase</span></article>
+  </div>
+</main>
+<dialog class="det" id="dlgDet"><div id="detCuerpo"></div><div style="margin-top:14px"><button type="button" class="btn sec" id="detCerrar">Cerrar</button></div></dialog>
+<footer>Aula Virtual de Matemática · Secundaria</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/revision.js"></script>
+<script>
+(async () => {
+  const sesion = await Aula.requerir('docente');   // un alumno que entre aquí es enviado a su panel
+  if (!sesion) return;
+
+  let alumnos = [];
+  const tbody = $('#filas');
+  const celda = txt => { const td = document.createElement('td'); td.textContent = txt || '—'; return td; };
+
+  function pintar() {
+    const q = $('#buscar').value.trim().toLowerCase(), sec = $('#filtroSeccion').value;
+    const lista = alumnos.filter(a => (!sec || a.seccion === sec) &&
+      (!q || [a.usuario, a.apellidos, a.nombres].some(v => (v || '').toLowerCase().includes(q))));
+    tbody.replaceChildren();
+    if (!lista.length) { const tr = document.createElement('tr'); const td = celda(alumnos.length ? 'No hay alumnos con ese filtro.' : 'Todavía no hay alumnos con cuenta.'); td.colSpan = 5; tr.append(td); tbody.append(tr); }
+    lista.forEach(a => { const tr = document.createElement('tr'); tr.append(celda(a.usuario), celda(a.apellidos), celda(a.nombres), celda(a.seccion));
+      const tdb = document.createElement('td'), b = document.createElement('button'); b.className = 'btn sec small'; b.textContent = 'Desactivar';
+      b.onclick = async () => { if (!confirm('¿Quitar el acceso a ' + (a.nombres || a.usuario) + '? Podrás volver a aprobarlo después.')) return; const { error } = await Aula.cliente().from('perfiles').update({ estado: 'rechazado' }).eq('id', a.id); if (error) return alert('No se pudo desactivar.'); await cargarAlumnos(); await cargarSolicitudes(); };
+      tdb.append(b); tr.append(tdb); tbody.append(tr); });
+    $('#resumen').textContent = `Mostrando ${lista.length} de ${alumnos.length} alumnos.`;
+  }
+
+  async function cargarAlumnos() {
+    try {
+      const { data, error } = await Aula.cliente().from('perfiles')
+        .select('id,usuario,apellidos,nombres,codigo,documento,seccion,rol,estado').eq('rol', 'alumno').eq('estado', 'activo').order('seccion').order('apellidos');
+      if (error) throw error;
+      alumnos = data || [];
+      const secciones = [...new Set(alumnos.map(a => a.seccion).filter(Boolean))].sort();
+      const sel = $('#filtroSeccion'), actual = sel.value;
+      sel.replaceChildren(new Option('Todas las secciones', ''));
+      secciones.forEach(x => sel.append(new Option('Sección ' + x, x)));
+      sel.value = secciones.includes(actual) ? actual : '';
+      $('#nAlumnos').textContent = alumnos.length; $('#nSecciones').textContent = secciones.length;
+      pintar();
+    } catch (e) {
+      tbody.innerHTML = ''; const tr = document.createElement('tr'); const td = celda('No se pudo cargar la lista. Revisa tu conexión y recarga la página.'); td.colSpan = 5; tr.append(td); tbody.append(tr);
+    }
+  }
+
+  /* ---------- Solicitudes de registro ---------- */
+  const solBody = $('#solFilas');
+  async function cargarSolicitudes() {
+    try {
+      const { data, error } = await Aula.cliente().from('perfiles')
+        .select('id,usuario,apellidos,nombres,codigo,seccion,estado').eq('rol', 'alumno').in('estado', ['pendiente', 'rechazado']).order('creado');
+      if (error) throw error;
+      const todos = await Aula.cliente().from('perfiles').select('codigo').eq('estado', 'activo');
+      const usados = new Set((todos.data || []).map(x => (x.codigo || '').toLowerCase()).filter(Boolean));
+      const veces = {}; (data || []).forEach(x => { const k = (x.codigo || '').toLowerCase(); veces[k] = (veces[k] || 0) + 1; });
+      solBody.replaceChildren();
+      const pend = (data || []).filter(x => x.estado === 'pendiente');
+      $('#nSolic').textContent = pend.length;
+      if (!(data || []).length) { const tr = document.createElement('tr'), td = celda('No hay solicitudes pendientes.'); td.colSpan = 4; tr.append(td); solBody.append(tr); return; }
+      (data || []).forEach(x => {
+        const k = (x.codigo || '').toLowerCase(), rep = k && (usados.has(k) || veces[k] > 1);
+        const tr = document.createElement('tr');
+        tr.append(celda((x.codigo || x.usuario) + (rep ? '  ⚠ código repetido' : '')), celda([x.apellidos, x.nombres].filter(Boolean).join(', ')), celda(x.seccion));
+        const td = document.createElement('td');
+        const ap = document.createElement('button'); ap.className = 'btn small'; ap.textContent = 'Aprobar'; ap.dataset.accion = 'aprobar';
+        const re = document.createElement('button'); re.className = 'btn sec small'; re.textContent = 'Rechazar'; re.dataset.accion = 'rechazar'; re.style.marginLeft = '6px';
+        ap.onclick = async () => { ap.disabled = re.disabled = true; const r = await Aula.cliente().from('perfiles').update({ estado: 'activo' }).eq('id', x.id); if (r.error) { ap.disabled = re.disabled = false; return alert('No se pudo aprobar.'); } await cargarSolicitudes(); await cargarAlumnos(); };
+        re.onclick = async () => {
+          if (!confirm('¿Rechazar y eliminar la solicitud de ' + (x.nombres || x.usuario) + '? Podrá registrarse de nuevo con los datos corregidos.')) return;
+          ap.disabled = re.disabled = true;
+          const r = await Aula.cliente().rpc('eliminar_solicitud', { p_id: x.id });
+          if (r.error || r.data !== true) { ap.disabled = re.disabled = false; return alert('No se pudo rechazar.'); }
+          await cargarSolicitudes();
+        };
+        if (x.estado === 'rechazado') { td.append(document.createTextNode('Desactivado ')); ap.textContent = 'Reactivar'; }
+        td.append(ap); if (x.estado === 'pendiente') td.append(re);
+        tr.append(td); solBody.append(tr);
+      });
+    } catch (e) {
+      solBody.replaceChildren(); const tr = document.createElement('tr'), td = celda('No se pudieron cargar las solicitudes.'); td.colSpan = 4; tr.append(td); solBody.append(tr);
+    }
+  }
+
+  /* ---------- Código de aula ---------- */
+  async function cargarCodigo() {
+    const r = await Aula.cliente().from('ajustes').select('valor').eq('clave', 'codigo_aula').maybeSingle();
+    $('#codAula').value = r.data ? r.data.valor : '';
+    if (r.error || !r.data) $('#codMsg').textContent = 'No se pudo leer el código. ¿Ejecutaste fase1b_registro.sql?';
+  }
+  $('#codGuardar').addEventListener('click', async () => {
+    const v = $('#codAula').value.trim(), m = $('#codMsg');
+    if (v.length < 6) { m.textContent = 'Usa al menos 6 caracteres.'; return; }
+    const r = await Aula.cliente().from('ajustes').update({ valor: v }).eq('clave', 'codigo_aula');
+    m.textContent = r.error ? 'No se pudo guardar.' : '✓ Código guardado';
+  });
+
+  await cargarAlumnos(); await cargarSolicitudes(); await cargarCodigo();
+
+  /* ---------- Sesiones y resultados ---------- */
+  const mk = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+  const sb = Aula.cliente();
+  let sesiones = [], envios = [], competencias = {}, actual = null;
+  const nivelDe = n => n == null || n === '' || isNaN(Number(n)) ? '' : Number(n) >= 18 ? 'AD' : Number(n) >= 14 ? 'A' : Number(n) >= 11 ? 'B' : 'C';
+  let modoLetras = false;
+  try { modoLetras = localStorage.getItem('aula_modo_notas') === 'letras'; } catch (e) { /* sin almacenamiento */ }
+  const tagNivel = n => n ? mk('span', 'tag ' + (n === 'C' ? 'r' : n === 'B' ? 'y' : 'g'), n) : document.createTextNode('—');
+  const verNota = n => n == null ? '—' : modoLetras ? nivelDe(n) : String(n);
+
+  async function cargarSesiones() {
+    const [s, e, cp] = await Promise.all([
+      sb.from('sesiones').select('id,competencia_id,titulo,estado,orden').order('competencia_id').order('orden'),
+      sb.from('envios').select('id,user_id,sesion_id,estado,liberado,enviado_en'),
+      sb.from('competencias').select('id,capacidades')
+    ]);
+    if (s.error || e.error) throw (s.error || e.error);
+    sesiones = s.data; envios = e.data; competencias = Object.fromEntries(((cp && cp.data) || []).map(c => [c.id, c.capacidades || []]));
+    const ul = $('#sesiones'); ul.replaceChildren();
+    if (!sesiones.length) ul.append(mk('li', 'meta', 'Todavía no hay sesiones subidas.'));
+    sesiones.forEach(x => {
+      const mias = envios.filter(v => v.sesion_id === x.id), env = mias.filter(v => v.estado === 'enviada').length;
+      const li = mk('li'), tt = mk('div', 'tt', x.titulo); tt.append(mk('small', null, `Competencia ${x.competencia_id} · ${mias.length} empezaron · ${env} enviaron`));
+      const pub = x.estado === 'publicada';
+      const b1 = mk('button', 'btn sec small', pub ? 'Ocultar' : 'Publicar'); b1.onclick = async () => {
+        b1.disabled = true;
+        const { error } = await sb.from('sesiones').update({ estado: pub ? 'borrador' : 'publicada' }).eq('id', x.id);
+        if (error) { b1.disabled = false; return alert('No se pudo cambiar el estado.'); }
+        cargarSesiones().catch(() => {});
+      };
+      const b2 = mk('button', 'btn small', 'Ver resultados'); b2.onclick = () => verResultados(x);
+      li.append(tt, mk('span', 'tag ' + (pub ? 'g' : 'y'), pub ? 'Publicada' : 'Borrador'), b1, b2); ul.append(li);
+    });
+  }
+
+  /* Trae los datos de una sesión y la dibuja */
+  async function verResultados(x) {
+    const [r, c] = await Promise.all([sb.rpc('resultados_sesion', { p_sesion: x.id }), sb.from('sesiones').select('contenido').eq('id', x.id).maybeSingle()]);
+    if (r.error || c.error || !c.data) return alert('No se pudieron cargar los resultados.');
+    actual = { x, filas: r.data || [], contenido: c.data.contenido, caps: competencias[x.competencia_id] || [] };
+    $('#cardResultados').hidden = false; $('#resTitulo').textContent = 'Resultados · ' + x.titulo;
+    dibujar(); $('#cardResultados').scrollIntoView({ behavior: 'smooth' });
+  }
+  const nombreDe = a => [a.apellidos, a.nombres].filter(Boolean).join(', ') || a.usuario || '—';
+
+  function dibujar() {
+    if (!actual) return;
+    const { x, filas, caps } = actual, mapa = Object.fromEntries(alumnos.map(a => [a.id, a]));
+    $('#btnModo').textContent = modoLetras ? 'Ver en números (0–20)' : 'Ver en letras (AD · A · B · C)';
+    $('#btnModo').setAttribute('aria-pressed', String(modoLetras));
+    $('#tablaRes').classList.toggle('letras', modoLetras);
+    const cab = $('#resCab'); cab.replaceChildren();
+    ['Alumno', 'Sección', 'Estado', 'Nota'].forEach(t => cab.append(mk('th', null, t)));
+    const thN = mk('th', 'solo-num', 'Nivel'); cab.append(thN);
+    caps.forEach((c, i) => { const th = mk('th', null, 'Cap. ' + (i + 1)); th.title = c; cab.append(th); });
+    cab.append(mk('th', null, 'Resultados'), mk('th'));
+    const leyenda = $('#resLeyenda'); leyenda.replaceChildren(); caps.forEach((c, i) => leyenda.append(mk('li', null, `Cap. ${i + 1}: ${c}`)));
+    const tb = $('#resFilas'); tb.replaceChildren();
+    const ncol = 7 + caps.length, sumas = caps.map(() => ({ s: 0, n: 0 }));
+    filas.forEach(v => {
+      const a = mapa[v.user_id] || {}, r = v.resultados || {}, pc = r.por_capacidad || {}, tr = mk('tr');
+      tr.append(celda(nombreDe(a)), celda(a.seccion), celda(v.estado === 'enviada' ? 'Enviada' : 'En progreso'), celda(verNota(r.nota)));
+      const tdn = mk('td', 'solo-num'); tdn.append(tagNivel(r.nivel)); tr.append(tdn);
+      caps.forEach((_, i) => { const c = pc[i + 1], td = mk('td', 'cap', c ? verNota(c.nota) : '—'); if (c) { sumas[i].s += Number(c.nota); sumas[i].n++; } tr.append(td); });
+      const tdv = mk('td');
+      if (v.estado === 'enviada') {
+        tdv.append(mk('span', 'tag ' + (v.liberado ? 'g' : 'y'), v.liberado ? 'Visibles' : 'Ocultos'), document.createTextNode(' '));
+        const t = mk('button', 'btn sec small', v.liberado ? 'Ocultar' : 'Mostrar');
+        t.onclick = async () => { t.disabled = true; const q = await sb.rpc('liberar_resultados', { p_sesion: x.id, p_visible: !v.liberado, p_envio: v.id }); if (q.error) { t.disabled = false; return alert('No se pudo cambiar.'); } await verResultados(x); await cargarSesiones(); };
+        tdv.append(t);
+      } else tdv.append(document.createTextNode('—'));
+      tr.append(tdv);
+      const td = mk('td');
+      if (v.estado === 'enviada') { const d = mk('button', 'btn small', 'Ver detalle'); d.onclick = () => verDetalle(x, v, a, caps); td.append(d, document.createTextNode(' ')); }
+      const b = mk('button', 'btn sec small', 'Nuevo intento');
+      b.onclick = async () => {
+        if (!confirm('Se borrará el envío de este alumno para que pueda hacer la sesión de nuevo. ¿Continuar?')) return;
+        const { error } = await sb.from('envios').delete().eq('id', v.id);
+        if (error) return alert('No se pudo reabrir.');
+        await cargarSesiones(); await verResultados(x);
+      };
+      td.append(b); tr.append(td); tb.append(tr);
+    });
+    if (!filas.length) { const tr = mk('tr'), td = celda('Nadie ha empezado esta sesión.'); td.colSpan = ncol; tr.append(td); tb.append(tr); }
+    const pie = $('#resPie'); pie.replaceChildren();
+    const notas = filas.map(v => v.resultados && v.resultados.nota).filter(n => n != null);
+    if (sumas.some(z => z.n)) {
+      const prom = notas.length ? notas.reduce((p, q) => p + Number(q), 0) / notas.length : null;
+      const tr = mk('tr'); tr.id = 'promCap'; tr.append(mk('th', null, 'Promedio del grupo'), mk('td'), mk('td'), mk('td', null, prom == null ? '—' : modoLetras ? nivelDe(prom) : prom.toFixed(1)), mk('td', 'solo-num', prom == null ? '' : nivelDe(prom)));
+      sumas.forEach(z => tr.append(mk('td', 'cap', z.n ? (modoLetras ? nivelDe(z.s / z.n) : (z.s / z.n).toFixed(1)) : '—'))); tr.append(mk('td'), mk('td')); pie.append(tr);
+    }
+    const lib = filas.filter(v => v.estado === 'enviada' && v.liberado).length, env = filas.filter(v => v.estado === 'enviada').length;
+    $('#resResumen').textContent = env ? `${env} enviadas · ${lib} con resultados visibles para el alumno` + (notas.length ? ` · promedio general ${modoLetras ? nivelDe(notas.reduce((p, q) => p + Number(q), 0) / notas.length) : (notas.reduce((p, q) => p + Number(q), 0) / notas.length).toFixed(1)}` : '') : 'Aún no hay envíos calificados.';
+  }
+
+  $('#btnModo').addEventListener('click', () => { modoLetras = !modoLetras; try { localStorage.setItem('aula_modo_notas', modoLetras ? 'letras' : 'numeros'); } catch (e) { /* sin almacenamiento */ } dibujar(); });
+  async function liberarTodos(visible) {
+    if (!actual) return;
+    const pend = actual.filas.filter(v => v.estado === 'enviada').length;
+    if (!pend) return alert('Todavía no hay sesiones enviadas.');
+    if (!confirm(visible ? `Los ${pend} alumnos que enviaron podrán ver sus resultados y las respuestas correctas. ¿Continuar?` : 'Los alumnos dejarán de ver sus resultados. ¿Continuar?')) return;
+    const q = await sb.rpc('liberar_resultados', { p_sesion: actual.x.id, p_visible: visible });
+    if (q.error) return alert('No se pudo cambiar.');
+    const x = actual.x; await verResultados(x); await cargarSesiones();
+  }
+  $('#btnMostrarTodos').addEventListener('click', () => liberarTodos(true));
+  $('#btnOcultarTodos').addEventListener('click', () => liberarTodos(false));
+
+  async function verDetalle(x, v, a, caps) {
+    const cuerpo = $('#detCuerpo'); cuerpo.replaceChildren();
+    cuerpo.append(mk('h2', null, nombreDe(a)),
+      mk('p', 'meta', `${x.titulo} · nota ${v.resultados.nota} (${v.resultados.nivel})`),
+      Revision.render({ contenido: actual.contenido, resultados: v.resultados, respuestas: v.respuestas, capacidades: caps }));
+    $('#dlgDet').showModal();
+  }
+  $('#detCerrar').addEventListener('click', () => $('#dlgDet').close());
+
+  /* ---------- Descargas ---------- */
+  function tablaExportar() {
+    const { x, filas, contenido, caps } = actual, mapa = Object.fromEntries(alumnos.map(a => [a.id, a]));
+    const practica = (contenido.etapas || []).find(e => e.es_practica) || { preguntas: [] };
+    const cab = ['Código de estudiante', 'Apellidos', 'Nombres', 'Sección', 'Estado', 'Resultados visibles', 'Fecha de envío', 'Nota (0-20)', 'Nivel'];
+    caps.forEach((_, i) => cab.push(`Cap. ${i + 1} nota`, `Cap. ${i + 1} nivel`, `Cap. ${i + 1} aciertos`));
+    const det = ['Código de estudiante', 'Apellidos', 'Nombres', 'Sección'];
+    practica.preguntas.forEach((q, i) => det.push(`P${i + 1}` + (q.capacidad ? ` (Cap. ${q.capacidad})` : '')));
+    const A = [cab], B = [det], vistos = new Set();
+    const fecha = d => d ? new Date(d).toLocaleString('es-PE', { timeZone: 'America/Lima' }) : '';
+    filas.forEach(v => {
+      vistos.add(v.user_id);
+      const a = mapa[v.user_id] || {}, r = v.resultados || {}, pc = r.por_capacidad || {};
+      const f = [a.usuario || '', a.apellidos || '', a.nombres || '', a.seccion || '', v.estado === 'enviada' ? 'Enviada' : 'En progreso', v.estado === 'enviada' ? (v.liberado ? 'Sí' : 'No') : '', fecha(v.enviado_en), r.nota ?? '', r.nivel || ''];
+      caps.forEach((_, i) => { const c = pc[i + 1]; f.push(c ? c.nota : '', c ? c.nivel : '', c ? `${c.ok}/${c.total}` : ''); });
+      A.push(f);
+      if (v.estado === 'enviada') B.push([a.usuario || '', a.apellidos || '', a.nombres || '', a.seccion || '', ...practica.preguntas.map(q => (r.detalle && q.id in r.detalle) ? (r.detalle[q.id] ? 1 : 0) : '')]);
+    });
+    alumnos.filter(a => !vistos.has(a.id)).forEach(a => A.push([a.usuario || '', a.apellidos || '', a.nombres || '', a.seccion || '', 'Sin empezar', '', '', '', '', ...caps.flatMap(() => ['', '', ''])]));
+    return { A, B, nombre: 'resultados_' + x.titulo.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) + '_' + new Date().toISOString().slice(0, 10) };
+  }
+  function descargar(blob, nombre) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+  $('#btnCsv').addEventListener('click', () => {
+    if (!actual) return; const { A, nombre } = tablaExportar();
+    const csv = A.map(f => f.map(c => { const t = String(c ?? ''); return /[",\n;]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(',')).join('\r\n');
+    descargar(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), nombre + '.csv');
+  });
+  let cargandoXlsx = null;
+  const cargarXlsx = () => window.XLSX ? Promise.resolve() : (cargandoXlsx = cargandoXlsx || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = () => { cargandoXlsx = null; no(new Error('xlsx')); }; document.head.append(s); }));
+  $('#btnExcel').addEventListener('click', async () => {
+    if (!actual) return;
+    const b = $('#btnExcel'); b.disabled = true;
+    try {
+      await cargarXlsx();
+      const { A, B, nombre } = tablaExportar(), wb = XLSX.utils.book_new();
+      const h1 = XLSX.utils.aoa_to_sheet(A), h2 = XLSX.utils.aoa_to_sheet(B);
+      h1['!cols'] = A[0].map((t, i) => ({ wch: i < 4 ? 20 : Math.max(10, String(t).length + 2) }));
+      XLSX.utils.book_append_sheet(wb, h1, 'Resultados'); XLSX.utils.book_append_sheet(wb, h2, 'Por pregunta');
+      XLSX.writeFile(wb, nombre + '.xlsx');
+    } catch (e) { alert('No se pudo preparar el Excel. Revisa tu conexión o usa la descarga CSV.'); }
+    b.disabled = false;
+  });
+  try { await cargarSesiones(); } catch (e) { $('#sesiones').replaceChildren(mk('li', 'meta', 'No se pudieron cargar las sesiones.')); }
+  $('#buscar').addEventListener('input', pintar);
+  $('#filtroSeccion').addEventListener('change', pintar);
+})();
+</script>
+</body>
+</html>
