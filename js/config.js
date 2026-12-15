@@ -18,5 +18,5 @@ window.AULA_CONFIG = {
   CLAVE_MINIMA: 8,
 
   // Secciones que aparecen en el formulario de registro.
-  SECCIONES: ['1A', '1B', '2A', '2B', '3A', '3B', '4A', '4B', '5A', '5B']
+  SECCIONES: ['2A', '2B', '2C', '2D', '2E', '2F']
 };
