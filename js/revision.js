@@ -36,6 +36,8 @@ const Revision = (() => {
     const graduada = r.detalle && q.id in r.detalle, ok = graduada && r.detalle[q.id];
     const caja = el('div', { class: 'rev ' + (!graduada ? 'neutro' : ok ? 'si' : 'no'), 'data-q': q.id },
       el('p', { class: 'enun' }, (graduada ? (ok ? '✓ ' : '✗ ') : '') + `${n}. ${q.enunciado}`),
+      q.plano ? Plano.crear(q.plano) : null,
+      q.grafico ? Grafico.crear(q.grafico.tipo, q.grafico) : null,
       el('div', { class: 'lin' }, el('b', {}, 'Tu respuesta: '), valor(q, resp[q.id])));
     if (graduada && r.claves && q.id in r.claves) caja.append(el('div', { class: 'lin cl' }, el('b', {}, 'Respuesta correcta: '), valor(q, r.claves[q.id])));
     return caja;

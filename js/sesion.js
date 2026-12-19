@@ -43,10 +43,34 @@
   function bloque(b) {
     if (b.t === 'titulo') return el('h3', { class: 'bloque-t' }, b.v);
     if (b.t === 'destacado') return el('div', { class: 'dest' }, b.v);
+    if (b.t === 'plano') return Plano.crear(b.v);
+    if (b.t === 'barras' || b.t === 'porcentaje') return Grafico.crear(b.t, b.v);
+    if (b.t === 'recurso') return recurso(b.v);
     if (b.t === 'math') return el('div', { class: 'mathb' }, b.v);
     if (b.t === 'lista') return el('ul', {}, (b.v || []).map(x => el('li', {}, x)));
     if (b.t === 'tabla') { const t = el('table', { class: 't' }); (b.v || []).forEach((fila, i) => t.append(el('tr', {}, fila.map(c => el(i ? 'td' : 'th', {}, c))))); return el('div', { class: 'tablewrap' }, t); }
     return el('p', {}, b.v);
+  }
+
+  /* Recurso interactivo incrustado (aplicación propia del docente alojada en /recursos/…).
+     Solo se aceptan rutas relativas dentro de la carpeta recursos/ del mismo sitio. */
+  function recurso(v) {
+    v = v || {};
+    const url = String(v.url || '');
+    if (!/^recursos\/[A-Za-z0-9_\-\/]+\/?(index\.html)?$/.test(url) || url.includes('..')) return el('p', { class: 'nota' }, '(Recurso no disponible.)');
+    const alto = Math.max(360, Math.min(1000, Number(v.alto) || 720));
+    const marco = el('iframe', { class: 'recurso-marco', src: url, title: v.titulo || 'Recurso interactivo', loading: 'lazy', allow: 'fullscreen', sandbox: 'allow-scripts allow-same-origin', style: `height:${alto}px` });
+    const caja = el('figure', { class: 'recurso' });
+    if (v.titulo) caja.append(el('figcaption', { class: 'graf-t' }, v.titulo));
+    if (v.indicacion) caja.append(el('p', { class: 'recurso-ind' }, v.indicacion));
+    caja.append(marco);
+    const barra = el('div', { class: 'graf-ctl' });
+    const bf = el('button', { type: 'button', class: 'btn sec graf-b' }, '⛶ Pantalla completa');
+    bf.addEventListener('click', () => { try { (marco.requestFullscreen || marco.webkitRequestFullscreen).call(marco); } catch (e) { window.open(url, '_blank', 'noopener'); } });
+    const ba = el('a', { class: 'btn sec graf-b', href: url, target: '_blank', rel: 'noopener' }, 'Abrir en otra pestaña');
+    barra.append(bf, ba);
+    caja.append(barra, el('p', { class: 'recurso-nota' }, 'Este recurso es para practicar y explorar. No tiene nota: lo que vale nota es la ficha final.'));
+    return caja;
   }
 
   /* ---------- estado ---------- */
@@ -99,6 +123,8 @@
   function pregunta(etapa, q, n) {
     const caja = el('div', { class: 'preg', 'data-q': q.id });
     caja.append(el('p', { class: 'enun' }, `${n}. ${q.enunciado}`));
+    if (q.plano) caja.append(Plano.crear(q.plano));
+    if (q.grafico) caja.append(Grafico.crear(q.grafico.tipo, q.grafico));
     const fb = el('div', { class: 'fb', 'aria-live': 'polite' });
     const actual = () => resp[q.id] ?? '';
     if (q.tipo === 'opcion') {
